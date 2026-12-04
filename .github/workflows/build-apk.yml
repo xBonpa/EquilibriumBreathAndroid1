@@ -3,7 +3,6 @@ name: Build APK
 on:
   push:
     branches: [ main ]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -11,28 +10,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      - name: Find project folder
+        run: |
+          echo "Pliki w repozytorium:"
+          find . -path ./.git -prune -o -type f -print | sort | head -60
+          SETTINGS=$(find . -path ./.git -prune -o \( -name settings.gradle -o -name settings.gradle.kts \) -print | head -1)
+          if [ -z "$SETTINGS" ]; then
+            echo "::error::Nie znaleziono pliku settings.gradle. Wgraj zawartość folderu EquilibriumBreathAndroid do repozytorium."
+            exit 1
+          fi
+          ROOT=$(dirname "$SETTINGS")
+          echo "Folder projektu: $ROOT"
+          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
 
       - name: Build debug APK
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+        working-directory: ${{ env.ROOT }}
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: EquilibriumBreath-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.ROOT }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
