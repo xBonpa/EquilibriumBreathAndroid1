@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.equilibriumbreath.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.equilibriumbreath.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 43
+        versionName '43'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+}
